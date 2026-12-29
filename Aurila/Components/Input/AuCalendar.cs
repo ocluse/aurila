@@ -161,7 +161,8 @@ public class AuCalendar : AuInputBase<AuCalendar, DateOnly?>, IHasMargin
                                         bool isOutside = current.Month != State.Month || current.Year != State.Year;
                                         bool isToday = current == State.Today;
                                         bool isSelected = current == Value;
-                                        bool isDisabled = (State.Min.HasValue && current < State.Min.Value)
+                                        bool isDisabled = Disabled || ReadOnly
+                                                       || (State.Min.HasValue && current < State.Min.Value)
                                                        || (State.Max.HasValue && current > State.Max.Value)
                                                        || (IsDateDisabled?.Invoke(current) ?? false);
 
@@ -258,7 +259,8 @@ public class AuCalendar : AuInputBase<AuCalendar, DateOnly?>, IHasMargin
                                 bool isOutside = y != State.Year;
                                 bool isToday = m == State.Today.Month && y == State.Today.Year;
                                 bool isSelected = m == Value?.Month && y == Value?.Year;
-                                bool isDisabled = (State.Min.HasValue && currentMonthDate < new DateOnly(State.Min.Value.Year, State.Min.Value.Month, 1))
+                                bool isDisabled = Disabled
+                                               || (State.Min.HasValue && currentMonthDate < new DateOnly(State.Min.Value.Year, State.Min.Value.Month, 1))
                                                || (State.Max.HasValue && currentMonthDate > new DateOnly(State.Max.Value.Year, State.Max.Value.Month, 1));
 
                                 ClassBuilder classBuilder = new();
@@ -283,11 +285,15 @@ public class AuCalendar : AuInputBase<AuCalendar, DateOnly?>, IHasMargin
                                 builder.AddAttribute(54, "role", "gridcell");
                                 builder.AddAttribute(55, "aria-label", currentMonthDate.ToString("MMMM yyyy"));
                                 builder.AddAttribute(56, "aria-selected", isSelected ? "true" : "false");
-                                builder.AddAttribute(57, "onclick", EventCallback.Factory.Create(this, async () =>
+                                if (isDisabled)
                                 {
-                                    var newState = State with { Month = m, Year = y, ViewMode = CalendarViewMode.Days };
-                                    await StateChanged.InvokeAsync(newState);
-                                }));
+                                    builder.AddAttribute(57, "disabled", true);
+                                }
+                                else
+                                {
+                                    builder.AddAttribute(57, "onclick", EventCallback.Factory.Create(this, () =>
+                                        StateChanged.InvokeAsync(State with { Month = m, Year = y, ViewMode = CalendarViewMode.Days })));
+                                }
                                 {
                                     if (MonthContent != null)
                                     {
@@ -318,7 +324,8 @@ public class AuCalendar : AuInputBase<AuCalendar, DateOnly?>, IHasMargin
                                 bool isOutside = y < decadeStart || y > decadeStart + 9;
                                 bool isToday = y == DateTime.Now.Year;
                                 bool isSelected = y == Value?.Year;
-                                bool isDisabled = (State.Min.HasValue && y < State.Min.Value.Year)
+                                bool isDisabled = Disabled
+                                               || (State.Min.HasValue && y < State.Min.Value.Year)
                                                || (State.Max.HasValue && y > State.Max.Value.Year);
 
                                 ClassBuilder classBuilder = new();
@@ -342,11 +349,15 @@ public class AuCalendar : AuInputBase<AuCalendar, DateOnly?>, IHasMargin
                                 builder.AddAttribute(64, "role", "gridcell");
                                 builder.AddAttribute(65, "aria-label", y.ToString());
                                 builder.AddAttribute(66, "aria-selected", isSelected ? "true" : "false");
-                                builder.AddAttribute(67, "onclick", EventCallback.Factory.Create(this, async () =>
+                                if (isDisabled)
                                 {
-                                    var newState = State with { Year = y, ViewMode = CalendarViewMode.Months };
-                                    await StateChanged.InvokeAsync(newState);
-                                }));
+                                    builder.AddAttribute(67, "disabled", true);
+                                }
+                                else
+                                {
+                                    builder.AddAttribute(67, "onclick", EventCallback.Factory.Create(this, () =>
+                                        StateChanged.InvokeAsync(State with { Year = y, ViewMode = CalendarViewMode.Months })));
+                                }
                                 {
                                     if (YearContent != null)
                                     {

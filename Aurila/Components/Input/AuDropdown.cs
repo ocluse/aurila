@@ -1,16 +1,20 @@
 ﻿using Aurila.Contracts.Input;
 using Aurila.Contracts.Layout;
 using Aurila.Design;
+using Microsoft.JSInterop;
 using Ocluse.LiquidSnow.Utils;
 
 namespace Aurila.Components.Input;
 
-public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, ICollectionView<TValue>, IAuxiliaryContentFieldComponent, IHasMargin
+public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, ICollectionView<TValue>, IAuxiliaryContentFieldComponent, IHasMargin, IAsyncDisposable
 {
     private readonly string _anchorName = "--" + IdGenerator.GenerateId(IdKind.Standard, 6).ToLowerInvariant();
 
     private ElementReference _popoverElement;
     private ElementReference _inputElement;
+    private DotNetObjectReference<AuDropdown<TValue>>? _self;
+    private IJSObjectReference? _observer;
+    private bool _isOpen;
 
     protected override ElementReference? FocusElement => _inputElement;
 
@@ -71,7 +75,7 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
     protected override void BuildClass(ClassBuilder classBuilder)
     {
         base.BuildClass(classBuilder);
-        classBuilder.Add("au-dropdown");
+        classBuilder.Add("au-dropdown").AddIfElse(_isOpen, OpenClass, ClosedClass);
     }
 
     protected override void BuildInput(RenderTreeBuilder builder)
@@ -79,7 +83,10 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
         builder.OpenElement(1, "div");
         {
             builder.AddAttribute(2, "class", "input");
-            builder.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, HandleDropdownClick));
+            if (!Disabled && !ReadOnly)
+            {
+                builder.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, HandleDropdownClick));
+            }
             if (Value != null)
             {
                 if (AdvancedItemTemplate != null)
@@ -124,7 +131,7 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
     {
         builder.OpenElement(1, "div");
         {
-            builder.AddAttribute(2, "class", "au-dropdown__popup");
+            builder.AddAttribute(2, "class", new ClassBuilder().Add("au-dropdown__popup").Add(PopoverClass).ToString());
             builder.AddAttribute(3, "style", $"position-anchor: {_anchorName};");
             builder.AddAttribute(4, "popover");
             builder.AddElementReferenceCapture(5, (value) => _popoverElement = value);
@@ -140,10 +147,14 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
                         string itemClass = new ClassBuilder()
                             .Add("au-dropdown__item")
                             .AddIf(selected, "selected")
+                            .Add(ItemClass)
                             .ToString();
 
                         builder.AddAttribute(7, "class", itemClass);
-                        builder.AddAttribute(8, "onclick", EventCallback.Factory.Create(this, async () => await HandleItemClickAsync(item)));
+                        if (!Disabled && !ReadOnly)
+                        {
+                            builder.AddAttribute(8, "onclick", EventCallback.Factory.Create(this, () => HandleItemClickAsync(item)));
+                        }
 
                         if (AdvancedItemTemplate != null)
                         {
@@ -183,7 +194,29 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
 
     private async Task HandleDropdownClick()
     {
+        if (_observer is null)
+        {
+            _self ??= DotNetObjectReference.Create(this);
+            _observer = await JSInterop.CreateObjectAsync("PopoverObserver", _popoverElement, _self);
+        }
+
         await JSInterop.ShowPopoverAsync(_popoverElement);
+    }
+
+    [JSInvokable]
+    public Task OnPopoverToggled(bool open)
+    {
+        _isOpen = open;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_isOpen && (Disabled || ReadOnly))
+        {
+            await JSInterop.HidePopoverAsync(_popoverElement);
+        }
     }
 
     private async Task HandleItemClickAsync(TValue item)
@@ -198,5 +231,23 @@ public class AuDropdown<TValue> : AuFieldBase<AuDropdown<TValue>, TValue>, IColl
         }
 
         await JSInterop.HidePopoverAsync(_popoverElement);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_observer is not null)
+            {
+                await _observer.InvokeVoidAsync("dispose");
+                await _observer.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException) { }
+        finally
+        {
+            _self?.Dispose();
+            Dispose();
+        }
     }
 }

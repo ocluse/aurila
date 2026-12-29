@@ -1,4 +1,5 @@
 ﻿using Aurila.Design;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Aurila.Components.Input;
 
@@ -43,6 +44,7 @@ public class AuCheckBox : AuInputBase<AuCheckBox, bool>, IHasMargin
 
     protected override void BuildClass(ClassBuilder classBuilder)
     {
+        base.BuildClass(classBuilder);
         classBuilder.Add("au-checkbox")
             .AddIfElse(Value, "au-checkbox--checked", "au-checkbox--unchecked");
     }
@@ -70,19 +72,20 @@ public class AuCheckBox : AuInputBase<AuCheckBox, bool>, IHasMargin
                 builder.OpenElement(7, "input");
                 {
                     builder.AddAttribute(10, "class", "au-checkbox__content__input");
-                    if (Disabled)
-                    {
-                        builder.AddAttribute(16, "disabled");
-                    }
-
+                    builder.AddAttribute(11, "type", "checkbox");
+                    builder.AddAttribute(12, "checked", Value);
+                    builder.AddAttribute(13, "disabled", Disabled);
                     if (ReadOnly)
                     {
-                        builder.AddAttribute(17, "readonly");
+                        // HTML checkboxes ignore the readonly attribute.
+                        builder.AddAttribute(14, "aria-readonly", "true");
+                        builder.AddEventPreventDefaultAttribute(15, "onclick", true);
                     }
-                    builder.AddAttribute(11, "type", "checkbox");
-                    builder.AddAttribute(12, "onchange", EventCallback.Factory.Create(this, HandleInputChange));
-                    builder.AddAttribute(13, "checked", Value);
-                    builder.AddElementReferenceCapture(14, reference => _inputElement = reference);
+                    else if (!Disabled)
+                    {
+                        builder.AddAttribute(16, "onchange", EventCallback.Factory.Create(this, HandleInputChange));
+                    }
+                    builder.AddElementReferenceCapture(17, reference => _inputElement = reference);
                 }
                 builder.CloseElement();
 

@@ -12,7 +12,7 @@ internal sealed class CenterAlignment : IBidirectionalAlignment
         {
             if (component is AuBox)
             {
-                builder.Add("au-box-align-center");
+                builder.Add("au-box-align-center").Add("au-box-align-center-center");
             }
 
         }
@@ -21,7 +21,7 @@ internal sealed class CenterAlignment : IBidirectionalAlignment
             var parent = layoutChild.Parent;
             if (parent is AuBox)
             {
-                builder.Add("au-box-item-center");
+                builder.Add("au-box-item-center").Add("au-box-item-center-center");
             }
         }
     }

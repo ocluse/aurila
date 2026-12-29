@@ -1,4 +1,7 @@
-﻿//design
+﻿// Box defaults must precede the alignment classes of equal specificity.
+@use "layout/box";
+
+//design
 @use "design/alignment";
 @use "design/arrangement";
 
@@ -10,7 +13,6 @@
 @use "modals/modal";
 
 //layout
-@use "layout/box";
 @use "layout/column";
 @use "layout/bottom-sheet";
 @use "layout/pull-to-refresh-box";

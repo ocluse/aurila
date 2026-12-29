@@ -117,6 +117,16 @@ public static class StylingUtility
             {
                 builder.Add("max-width", hasSize.MaxWidth.Value.ToString());
             }
+
+            if (hasSize.MinHeight.HasValue)
+            {
+                builder.Add("min-height", hasSize.MinHeight.Value.ToString());
+            }
+
+            if (hasSize.MaxHeight.HasValue)
+            {
+                builder.Add("max-height", hasSize.MaxHeight.Value.ToString());
+            }
         }
 
         if (component is IHasBorder hasBorder)

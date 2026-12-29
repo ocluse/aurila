@@ -32,10 +32,7 @@ internal sealed class RouteRegistry : IRouteRegistry
         {
             if (template.TryMatch(pathWithoutQuery, out var parameters))
             {
-                var argument = route.ArgumentFactory?.Invoke(
-                    new RouteParameters(parameters, queryParameters));
-
-                return new RouteMatch(route.PageType, argument);
+                return CreateMatch(route, new RouteParameters(parameters, queryParameters));
             }
         }
 
@@ -71,15 +68,17 @@ internal sealed class RouteRegistry : IRouteRegistry
         return template;
     }
 
-    public RouteMatch? GetFallbackRoute()
+    public RouteMatch? GetFallbackRoute() => GetFallbackRoute(string.Empty);
+
+    public RouteMatch? GetFallbackRoute(string path)
     {
         if (_options.FallbackRoute == null) return null;
 
-        var argument = _options.FallbackRoute.ArgumentFactory?.Invoke(
-            new RouteParameters(new Dictionary<string, string>(), new Dictionary<string, string>()));
-
-        return new RouteMatch(_options.FallbackRoute.PageType, argument);
+        return CreateMatch(_options.FallbackRoute, ParseRouteParameters(path, string.Empty));
     }
+
+    private static RouteMatch CreateMatch(RouteDefinition route, RouteParameters parameters)
+        => new(route.PageType, route.ArgumentFactory?.Invoke(parameters)) { Parameters = parameters };
 
     private static void ParseUrl(
         string path,

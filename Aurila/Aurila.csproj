@@ -33,7 +33,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.7" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
 		<PackageReference Include="Ocluse.LiquidSnow.Core" Version="0.6.5-preview10.1" />
 	</ItemGroup>
 

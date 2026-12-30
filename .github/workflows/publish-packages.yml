@@ -85,7 +85,7 @@ jobs:
 
       - name: Verify configured NuGet profile
         env:
-          NUGET_USER: ${{ vars.NUGET_USER }}
+          NUGET_USER: ${{ secrets.NUGET_USER || vars.NUGET_USER }}
         run: |
           if [ -z "$NUGET_USER" ]; then
             echo "::error::Set NUGET_USER to the NuGet.org profile username and configure the trusted publisher policy in NuGet.org."
@@ -96,7 +96,7 @@ jobs:
         uses: NuGet/login@v1
         id: nuget
         with:
-          user: ${{ vars.NUGET_USER }}
+          user: ${{ secrets.NUGET_USER || vars.NUGET_USER }}
 
       - name: Publish to NuGet
         env:

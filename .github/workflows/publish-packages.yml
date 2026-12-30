@@ -52,20 +52,8 @@ jobs:
       - name: Build packages
         run: dotnet build ./Aurila.Web/Aurila.Web.csproj --no-restore -c Release
 
-      - name: Run tests (if present)
-        shell: bash
-        run: |
-          shopt -s globstar nullglob
-          test_projects=(**/*[Tt]est*.csproj **/*[Tt]ests*.csproj)
-
-          if [ ${#test_projects[@]} -eq 0 ]; then
-            echo "No test projects found, skipping test run."
-            exit 0
-          fi
-
-          for project in "${test_projects[@]}"; do
-            dotnet test "$project" --no-build -c Release
-          done
+      - name: Test Aurila
+        run: dotnet test ./Aurila.Tests/Aurila.Tests.csproj -c Release
 
       - name: Publish to NuGet
         run: dotnet nuget push "./build/*.nupkg" -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate

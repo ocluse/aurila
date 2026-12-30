@@ -96,11 +96,20 @@ export function closeDialog(dialog: HTMLDialogElement) {
     dialog.close();
 }
 
-export function showPopover(popover: HTMLDialogElement) {
+// Native dismissal (Escape or a click outside) bypasses the dropdown's click handlers.
+export function createPopoverObserver(popover: HTMLElement, dotNetObject: DotNetObject) {
+    const onToggle = () => {
+        void dotNetObject.invokeMethodAsync("OnPopoverToggled", popover.matches(":popover-open"));
+    };
+    popover.addEventListener("toggle", onToggle);
+    return { dispose: () => popover.removeEventListener("toggle", onToggle) };
+}
+
+export function showPopover(popover: HTMLElement) {
     popover.showPopover();
 }
 
-export function hidePopover(popover: HTMLDialogElement) {
+export function hidePopover(popover: HTMLElement) {
     popover.hidePopover();
 }
 

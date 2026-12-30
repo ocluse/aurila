@@ -1,4 +1,14 @@
-﻿.au-box-align-top-start {
+﻿.au-box {
+  display: grid;
+  grid-template-areas: "stack";
+  align-items: start;
+  justify-items: start;
+}
+.au-box > * {
+  grid-area: stack;
+}
+
+.au-box-align-top-start {
   align-items: start;
   justify-items: start;
 }
@@ -235,16 +245,6 @@
 .au-modal__content-area {
   position: relative;
   z-index: 1;
-}
-
-.au-box {
-  display: grid;
-  grid-template-areas: "stack";
-  align-items: start;
-  justify-items: start;
-}
-.au-box > * {
-  grid-area: stack;
 }
 
 .au-column {

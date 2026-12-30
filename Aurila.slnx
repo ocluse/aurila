@@ -3,6 +3,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="Aurila/Aurila.csproj" />
+  <Project Path="Aurila.Tests/Aurila.Tests.csproj" />
   <Project Path="Aurila.Fluent/Aurila.Fluent.csproj" />
   <Project Path="Aurila.Fluent.Gallery/Aurila.Fluent.Gallery.csproj" />
   <Project Path="Aurila.Material.Gallery/Aurila.Material.Gallery.csproj" />

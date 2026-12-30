@@ -33,7 +33,10 @@ public class AuSwitch : AuInputBase<AuSwitch, bool>, IHasMargin
         builder.OpenElement(0, "div");
         {
             builder.AddMultipleAttributes(1, GetAppliedAttributes());
-            builder.AddAttribute(2, "onclick", EventCallback.Factory.Create(this, OnClickAsync));
+            if (!Disabled && !ReadOnly)
+            {
+                builder.AddAttribute(2, "onclick", EventCallback.Factory.Create(this, OnClickAsync));
+            }
 
             builder.OpenElement(3, "label");
             {

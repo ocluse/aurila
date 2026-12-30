@@ -1,61 +1,39 @@
 # Aurila
 
-Hello, and welcome.
+Aurila is a mobile-first Blazor component library for .NET 10. It gives you controls, layouts, forms and navigation that you can style with Material, Fluent or your own appearance provider.
 
-## Motivation
+## Documentation
 
-Existing Blazor frameworks suffer multiple issues, whereby they cannot be effectively be used in mobile environments, such as MAUI Blazor. They are often built with the 'web' platform in mind, and therefore they carry the limitations associated with that platform.
+[Read the guides](docs/README.md) or [browse the component reference](docs/reference/README.md) for Razor examples, inherited parameters, rendered markup and state classes.
 
-This means that one has to always find workarounds for various 'non-brainer' issues on mobile environments, which users have come to expect from mobile apps. One of these is the behaviour of the 'back' button on Android. In normal blazor applications, this uses a history state therefore it navigates back the history stack as it was entered, despite the fact that it may be completely nonsensical.
+| I want to… | Guide |
+| --- | --- |
+| Build my first screen | [Getting started](docs/getting-started.md) |
+| Set widths, arrange controls and handle clicks | [Layout and buttons](docs/layout-and-buttons.md) |
+| Style component states or create a control | [Styling and extension](docs/styling.md) |
+| Validate input and submit a form | [Forms and text input](docs/forms.md) |
+| Scroll, load more rows or refresh a list | [Collections](docs/collections.md) |
+| Confirm a choice and display feedback | [Dialogs and feedback](docs/feedback.md) |
+| Link to pages and share filters | [Navigation](docs/navigation.md) |
+| Keep pages mounted and restore state | [State and layouts](docs/navigation-state.md) |
+| Protect unsaved changes | [Navigation guards](docs/navigation-guards.md) |
+| Open a new tab and handle browser links | [Aurila.Web](docs/web.md) |
 
-Consider the very natural case where an app has bottom navigation tabs. If a user navigates from tab A to B, then to C, and then back to B, the user expects that pressing the 'back' button will take them back to tab A. However, in a normal Blazor app, it will take them back to tab C, and then through the history stack until it reaches tab A.
+These guides follow the source in this checkout. Aurila is in preview, so APIs may differ between releases.
 
-While at that, one of the issues with Blazor is that pages lose their state when navigating away from them. This is not a problem in mobile apps, where the user expects the app to remember its state, even when navigating between different pages. For example, imagine you were scrolling through a list, then navigate to an item, when you return, you expect to be exactly where you left off, not at the top of the list.
+## Why Aurila?
 
-This is even worse if the data comes from a remote source, as it may take a long time to load the data again, and the user may have to wait for it to load again, which is not a good user experience.
+Imagine scrolling through a feed, opening a post and pressing Back. You expect to return to the same item without waiting for the feed to load again. Aurila can keep selected pages mounted while you navigate, and it lets you decide which state to restore when a page is rebuilt.
 
-Another thing, infinite scroll. What app doesn't have infinite scroll these days?
+Mobile interactions also shape the components. A scrolling list can request more items at either end. A bottom sheet can respond to a close request. A message field can handle the virtual keyboard's Enter key separately from a physical keyboard shortcut.
 
-Don't get me started on the mobile keyboard covering elements, especially when custom scrolling logic is involved.
+## Projects
 
-These issues, alongside others, are the motivation for Aurila
+| Project | Role |
+| --- | --- |
+| [Aurila](Aurila) | Components, functional CSS, JavaScript interop, appearance contracts and browser navigation |
+| [Aurila.Web](Aurila.Web) | Browser implementation of `ILinkOpener` |
+| [Aurila.Material](Aurila.Material) | Material theme, variants, colour roles and typography |
+| [Aurila.Fluent](Aurila.Fluent) | Fluent theme, variants, brand colours and typography |
 
-## So does that mean it only works 'properly' on mobile?
-
-Yes and no. The idea is to try make it as compatible as much as possible with the web, but the focus is on mobile. Therefore, some things may be sacrificed so as to ensure that the mobile app experience is as good as can be.
-
-## And styling?
-
-This is another main irk of mine with existing blazor frameworks. They are too opinionated on the design choice, and it is often not easily customisable. For example, MudBlazor is just Material 2, and Fluent Blazor is Fluent. Others like Radzen offer limited customisation.
-
-Aurila therefore is designed to be as unopinionated as possible. It builds on top of 'Ocluse.LiquidSnow.Venus' libraray as a 'spiritual successor' of sorts.
-
-The core library offers completely no CSS styles, and the only CSS offered is 'functional' CSS, those that are required to ensure things are rendered properly (e.g. Dropdowns). Styling comes from what I call 'appearance providers'.
-
-
-An appearance provider needs to implement the `IApperanceProvider` interface, which has a single method `GetAppearance()`, which returns a `IAppearance` object. The `IAppearance` object supplies the necessary CSS classes and styles to be applied to the components.
-
-This way, you can easily create your own appearance provider, or use one of the (soon to be) existing ones. The idea is to make it as easy as possible to create your own appearance provider, so that you can have complete control over the styling of your application.
-
-I will be expanding further on the project and documentation on how to create your own provider.
-
-
-## Finally
-
-This project is still in its very early stages. A lot of things will change and improve over time as we at Ocluse continue to employ it in our projects and work on it. Therefore, there is not much in the way of information on how to use it, but all that will be provided in the future.
-
-## Platform-specific packages
-
-Aurila keeps navigation and back interception logic in the core package, while platform integrations live in separate packages.
-
-- `Aurila`: core controls, navigation stack, and back interception contracts
-- `Aurila.Web`: browser history integration so registered `IBackReceiver` instances are invoked from browser back
-
-When targeting web, register both:
-
-```csharp
-services.AddAurila();
-services.AddAurilaWeb();
-```
-
-On non-web hosts (for example MAUI), only `AddAurila()` is required unless a platform package is added.
+Compare the [Material gallery](Aurila.Material.Gallery/Components/Gallery.razor) and [Fluent gallery](Aurila.Fluent.Gallery/Components/Gallery.razor) to see how the same controls look under each theme.

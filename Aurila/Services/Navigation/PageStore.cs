@@ -39,32 +39,30 @@ internal sealed class PageStore(IRouteRegistry routeRegistry)
     {
         string path = entry.Path ?? "/";
 
-        var match = routeRegistry.Match(path);
-
-        if (_live.TryGetValue(entry.Key, out var existing))
+        if (_live.TryGetValue(entry.Key, out var existing)
+            && string.Equals(existing.Path, path, StringComparison.Ordinal))
         {
-            if (string.Equals(existing.Path, path, StringComparison.OrdinalIgnoreCase))
-            {
-                existing.EntryState = entry.State;
-                return existing;
-            }
-
-            if (match?.PageType == existing.PageType)
-            {
-                existing.Path = path;
-                existing.EntryState = entry.State;
-                existing.RouteParameters = ParseParameters(existing.PageType, path);
-                existing.RouteArgument = match.Argument;
-                return existing;
-            }
+            existing.EntryState = entry.State;
+            return existing;
         }
 
-        var pageType = ResolvePageType(path, fallbackPageType)
+        var match = routeRegistry.Match(path) ?? ResolveFallback(path, fallbackPageType)
             ?? throw new InvalidOperationException(
                 $"No page is mapped to '{path}' and no fallback route is configured. " +
                 "Map one with MapFallbackRoute<TPage>().");
 
-        var created = PageEntry.Create(entry, pageType, ParseParameters(pageType, path), match?.Argument);
+        // Custom registries may still supply only the page type and argument.
+        var parameters = match.Parameters ?? ParseParameters(match.PageType, path);
+        if (existing != null && match.PageType == existing.PageType)
+        {
+            existing.Path = path;
+            existing.EntryState = entry.State;
+            existing.RouteParameters = parameters;
+            existing.RouteArgument = match.Argument;
+            return existing;
+        }
+
+        var created = PageEntry.Create(entry, match.PageType, parameters, match.Argument);
 
         _live[entry.Key] = created;
 
@@ -173,15 +171,13 @@ internal sealed class PageStore(IRouteRegistry routeRegistry)
             _pageTypeByPath[cacheKey] = pageType;
         }
 
-        if (pageType is not null)
-        {
-            return pageType;
-        }
-
-        return startPage is not null && IsRoot(path)
-            ? startPage
-            : routeRegistry.GetFallbackRoute()?.PageType;
+        return pageType ?? ResolveFallback(path, startPage)?.PageType;
     }
+
+    private RouteMatch? ResolveFallback(string path, Type? startPage)
+        => startPage is not null && IsRoot(path)
+            ? new RouteMatch(startPage, null)
+            : routeRegistry.GetFallbackRoute(path);
 
     private static string WithoutQuery(string path)
     {
